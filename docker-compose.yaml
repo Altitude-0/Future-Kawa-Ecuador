@@ -1,0 +1,73 @@
+services:
+  # Base de données spécifique à l'Équateur
+  db-ecuador:
+    image: postgres:15-alpine
+    container_name: fk-ecuador-db
+    environment:
+      - POSTGRES_DB=futurekawa_ec
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5435:5432"
+
+  # RabbitMQ propre à l'instance
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: fk-ecuador-rabbitmq
+    ports:
+      - "5675:5672"
+      - "15675:15672"
+
+  # Service Core Équateur
+  core-ecuador:
+    build: ./fk-ecuador-core
+    container_name: fk-ecuador-core
+    depends_on:
+      - db-ecuador
+      - rabbitmq
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db-ecuador:5432/futurekawa_ec
+      - DB_USER=postgres
+      - DB_PASS=password
+      - SPRING_RABBITMQ_HOST=rabbitmq
+    ports:
+      - "8085:8080"
+
+  # Service MQTT Équateur
+  mqtt-ecuador:
+    build: ./fk-ecuador-mqtt
+    container_name: fk-ecuador-mqtt
+    environment:
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - FUTUREKAWA_MQTT_BROKER_URL=tcp://mosquitto:1883
+    depends_on:
+      - rabbitmq
+      - core-ecuador
+
+  # Service Alerting Équateur
+  alerting-ecuador:
+    build: ./fk-ecuador-alerting
+    container_name: fk-ecuador-alerting
+    environment:
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - MAIL_HOST=mailhog
+      - MAIL_PORT=1025
+    depends_on:
+      - rabbitmq
+      - core-ecuador
+
+  # Serveur mail de test (capture les mails d'alerte) - UI sur http://localhost:8028
+  mailhog:
+    image: mailhog/mailhog
+    container_name: fk-ecuador-mailhog
+    ports:
+      - "8028:8025"
+
+  # Broker MQTT local (capteurs)
+  mosquitto:
+    build:
+      context: .
+      dockerfile: mosquitto.Dockerfile
+    container_name: fk-ecuador-mosquitto
+    ports:
+      - "1886:1883"

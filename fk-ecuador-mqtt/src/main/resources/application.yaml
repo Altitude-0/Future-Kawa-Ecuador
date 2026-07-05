@@ -1,0 +1,12 @@
+spring:
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:guest}
+    password: ${RABBIT_PASS:guest}
+
+futurekawa:
+  mqtt:
+    broker-url: ${FUTUREKAWA_MQTT_BROKER_URL:tcp://localhost:1883}
+    client-id: fk-ecuador-mqtt
+    topic: sensors/#

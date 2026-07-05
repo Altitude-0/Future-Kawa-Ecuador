@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://db-ecuador:5432/futurekawa_ec
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: false
+
+futurekawa:
+  country: EC
+  init-script-path: db/scripts/seed_ecuador.sql
+  # Climat andin (Quito, altitude) : tempéré et doux
+  temperature-ideal: 18.0
+  humidity-ideal: 65.0
+  temperature-tolerance: 3.0
+  humidity-tolerance: 2.0
+  alert:
+    recipient: alerts-ec@futurekawa.com
